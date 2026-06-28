@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<!--
+  pretty-card 模板
+  ────────────────────────────────────────────────────────
+  用法（生成卡片时）：
+  1. 复制本文件，替换 <!-- FILL --> 标注区域的文字内容
+  2. 在 <body> 标签上设置两个属性：
+       data-style="magazine | xhs | morandi | minimal"   ← 选风格
+       data-size="portrait | square | landscape"          ← 选尺寸
+  3. 用 render.sh 渲染，渲染宽高要和 data-size 对应：
+       portrait  → 1080 1350
+       square    → 1080 1080
+       landscape → 1280 720
+  要点（.point）建议 2–4 个；横版建议 ≤3 个且文字精简。
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ===== 默认主题 = magazine（杂志风）===== */
+  :root {
+    --bg: #ece7de;
+    --accent: #e8682a;
+    --ink: #2b2722;
+    --ink-soft: #5a5147;
+    --line: #cfc6b6;
+    --tag-text: #ece7de;
+    --radius: 0px;
+    --head-font: "Noto Serif SC", serif;
+    --en-font: "Playfair Display", serif;
+    --body-font: "Noto Sans SC", sans-serif;
+  }
+
+  /* ===== 小红书风（清新、暖白、珊瑚橙红、圆角）===== */
+  body[data-style="xhs"] {
+    --bg: #fff6f2;
+    --accent: #ff5a5f;
+    --ink: #33302e;
+    --ink-soft: #857a73;
+    --line: #f3ddd4;
+    --tag-text: #ffffff;
+    --radius: 22px;
+  }
+
+  /* ===== 莫兰迪（低饱和雾灰、雾蓝绿点缀）===== */
+  body[data-style="morandi"] {
+    --bg: #d7d1c7;
+    --accent: #6f7f7b;
+    --ink: #494640;
+    --ink-soft: #716c63;
+    --line: #bdb6ab;
+    --tag-text: #f1ede6;
+    --radius: 10px;
+  }
+
+  /* ===== 极简（纯白、墨黑、细线、大留白）===== */
+  body[data-style="minimal"] {
+    --bg: #ffffff;
+    --accent: #1a1a1a;
+    --ink: #1a1a1a;
+    --ink-soft: #8a8a8a;
+    --line: #e6e6e6;
+    --tag-text: #ffffff;
+    --radius: 0px;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body-font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 尺寸 ===== */
+  body[data-size="portrait"]  .card { width: 1080px; height: 1350px; }
+  body[data-size="square"]    .card { width: 1080px; height: 1080px; }
+  body[data-size="landscape"] .card { width: 1280px; height: 720px;  }
+
+  .card {
+    position: relative;
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 80px 90px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* 方版/横版收紧间距与字号，避免溢出 */
+  body[data-size="square"]    .card,
+  body[data-size="landscape"] .card { padding: 64px 76px; }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 40%),
+      radial-gradient(circle at 85% 88%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 42%);
+    pointer-events: none;
+  }
+  body[data-style="minimal"] .card::before { background: none; }
+
+  /* ===== 顶部条 ===== */
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 26px; border-bottom: 2px solid var(--ink); z-index: 2;
+  }
+  .top .no {
+    font-family: var(--en-font); font-size: 30px; font-weight: 700; letter-spacing: 2px;
+  }
+  .top .course {
+    font-size: 22px; letter-spacing: 6px; font-weight: 500;
+    color: var(--ink-soft); text-transform: uppercase;
+  }
+
+  /* ===== 标题区 ===== */
+  .title-block { margin-top: 70px; z-index: 2; }
+  body[data-size="square"] .title-block,
+  body[data-size="landscape"] .title-block { margin-top: 44px; }
+
+  .tag {
+    display: inline-block; background: var(--accent); color: var(--tag-text);
+    font-size: 22px; font-weight: 700; letter-spacing: 8px;
+    padding: 9px 22px 9px 28px; text-transform: uppercase; border-radius: calc(var(--radius) * 0.5);
+  }
+  .headline {
+    margin-top: 38px; font-family: var(--head-font); font-weight: 900;
+    font-size: 104px; line-height: 1.08; letter-spacing: -1px; color: var(--ink);
+  }
+  body[data-size="square"] .headline,
+  body[data-size="landscape"] .headline { font-size: 82px; margin-top: 28px; }
+
+  .headline .en {
+    font-family: var(--en-font); font-style: italic; font-weight: 700; color: var(--accent);
+  }
+  .subtitle {
+    margin-top: 34px; font-size: 30px; font-weight: 400; line-height: 1.6;
+    color: var(--ink-soft); max-width: 760px;
+  }
+  body[data-size="landscape"] .subtitle { margin-top: 22px; font-size: 26px; }
+  .subtitle .accent { color: var(--accent); font-weight: 700; }
+
+  /* ===== 要点 ===== */
+  .points { margin-top: 76px; display: flex; flex-direction: column; z-index: 2; }
+  body[data-size="square"] .points,
+  body[data-size="landscape"] .points { margin-top: 40px; }
+
+  .point {
+    display: flex; align-items: flex-start; gap: 34px;
+    padding: 34px 0; border-top: 1px solid var(--line);
+  }
+  body[data-size="square"] .point,
+  body[data-size="landscape"] .point { padding: 22px 0; gap: 26px; }
+  .point:last-child { border-bottom: 1px solid var(--line); }
+
+  .point .idx {
+    flex: none; font-family: var(--en-font); font-size: 58px; font-weight: 900;
+    line-height: 1; color: var(--accent); width: 78px;
+  }
+  body[data-size="square"] .point .idx,
+  body[data-size="landscape"] .point .idx { font-size: 46px; width: 62px; }
+
+  .point .body { padding-top: 4px; }
+  .point .p-title {
+    font-family: var(--head-font); font-size: 40px; font-weight: 700;
+    color: var(--ink); margin-bottom: 10px;
+  }
+  body[data-size="square"] .point .p-title,
+  body[data-size="landscape"] .point .p-title { font-size: 32px; margin-bottom: 6px; }
+
+  .point .p-desc {
+    font-size: 25px; font-weight: 400; line-height: 1.55; color: var(--ink-soft);
+  }
+  body[data-size="square"] .point .p-desc,
+  body[data-size="landscape"] .point .p-desc { font-size: 21px; }
+
+  /* ===== 底部 ===== */
+  .footer {
+    margin-top: auto; padding-top: 30px; border-top: 2px solid var(--ink);
+    display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;
+  }
+  .footer .brand {
+    font-family: var(--en-font); font-size: 30px; font-weight: 700; letter-spacing: 1px;
+  }
+  .footer .brand span { color: var(--accent); }
+  .footer .meta {
+    text-align: right; font-size: 21px; line-height: 1.6; color: var(--ink-soft); letter-spacing: 1px;
+  }
+</style>
+</head>
+<!-- 改这里两个属性切换风格与尺寸 ↓ -->
+<body data-style="magazine" data-size="portrait">
+  <div class="card">
+
+    <!-- FILL: 顶部序号 + 课程标识 -->
+    <div class="top">
+      <div class="no">No. 01</div>
+      <div class="course">栏目标识</div>
+    </div>
+
+    <!-- FILL: 标签 + 大标题（中文 + 英文斜体）+ 一句话副标题 -->
+    <div class="title-block">
+      <span class="tag">CONCEPT</span>
+      <h1 class="headline">中文标题<br><span class="en">English Term</span></h1>
+      <p class="subtitle">一句话<span class="accent">副标题</span>，点出核心。</p>
+    </div>
+
+    <!-- FILL: 2–4 个要点（编号 + 标题 + 一句话说明）-->
+    <div class="points">
+      <div class="point">
+        <div class="idx">1</div>
+        <div class="body">
+          <div class="p-title">要点标题一</div>
+          <div class="p-desc">一句话说明，控制在 30 字内。</div>
+        </div>
+      </div>
+      <div class="point">
+        <div class="idx">2</div>
+        <div class="body">
+          <div class="p-title">要点标题二</div>
+          <div class="p-desc">一句话说明，控制在 30 字内。</div>
+        </div>
+      </div>
+      <div class="point">
+        <div class="idx">3</div>
+        <div class="body">
+          <div class="p-title">要点标题三</div>
+          <div class="p-desc">一句话说明，控制在 30 字内。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILL: 底部品牌 + 课程信息 -->
+    <div class="footer">
+      <div class="brand">Brand<span>·</span>Name</div>
+      <div class="meta">底部信息一<br>底部信息二</div>
+    </div>
+
+  </div>
+</body>
+</html>

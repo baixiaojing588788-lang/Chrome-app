@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pretty Card</title>
+<style>
+  :root{
+    --bg:#0a0a0a; --card:#1a1a1a; --card-2:#202020; --card-hi:#262626;
+    --stroke:#2e2e2e; --accent:#e8682a; --accent-soft:rgba(232,104,42,.16);
+    --txt:#f4f2ee; --txt-2:#a3a3a3; --txt-3:#6f6f6f;
+    --radius:18px;
+    --ui:-apple-system,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--txt);font-family:var(--ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+  body{padding:14px 13px 28px}
+  ::selection{background:var(--accent);color:#fff}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:4px}
+
+  .app{display:flex;flex-direction:column;gap:13px;max-width:560px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:var(--radius);padding:15px 16px;
+    transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s,border-color .22s}
+  .card.hoverable:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.4);border-color:#3a3a3a}
+
+  /* header */
+  .hd{display:flex;align-items:center;gap:12px}
+  .hd .logo{width:40px;height:40px;border-radius:12px;flex:none;
+    background:linear-gradient(135deg,var(--accent),#ff9b5c);display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-style:italic;font-weight:700;color:#fff;font-size:22px}
+  .hd h1{font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .hd h1 .em{color:var(--accent);font-family:Georgia,serif;font-style:italic}
+  .hd p{font-size:11.5px;color:var(--txt-3);margin-top:1px}
+
+  .label{font-size:12px;letter-spacing:.3px;color:var(--txt-2);font-weight:600;margin-bottom:11px;display:flex;gap:7px;align-items:center}
+  .label .hint{color:var(--txt-3);font-weight:500}
+
+  textarea{width:100%;min-height:120px;resize:vertical;background:var(--card-2);border:1px solid var(--stroke);
+    border-radius:13px;color:var(--txt);font-family:var(--ui);font-size:13px;line-height:1.6;padding:13px;transition:.2s}
+  textarea:focus{outline:none;border-color:var(--accent);background:#242424}
+  textarea::placeholder{color:var(--txt-3)}
+  .ai-row{display:flex;flex-direction:column;gap:9px;margin-top:11px}
+  .switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-size:12.5px;color:var(--txt-2)}
+  .switch input{display:none}
+  .track{width:38px;height:22px;border-radius:20px;background:#333;position:relative;transition:.2s;flex:none}
+  .track::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(16px)}
+  #apiKey{background:var(--card-2);border:1px solid var(--stroke);border-radius:10px;color:var(--txt);padding:9px 11px;font-size:12px;font-family:var(--ui)}
+  #apiKey:focus{outline:none;border-color:var(--accent)}
+  #apiKey.hidden{display:none}
+
+  /* style thumbnails 2-col */
+  .styles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .style-opt{cursor:pointer;border:1.5px solid var(--stroke);border-radius:12px;padding:7px;background:var(--card-2);transition:.2s;text-align:center}
+  .style-opt:hover{border-color:#444;transform:translateY(-1px)}
+  .style-opt.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .thumb{height:50px;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 9px;gap:4px}
+  .thumb .t-tag{height:6px;width:26px;border-radius:2px}
+  .thumb .t-h{height:9px;width:72%;border-radius:2px}
+  .thumb .t-l{height:4px;width:88%;border-radius:2px;opacity:.6}
+  .thumb .t-l.short{width:55%}
+  .style-opt .nm{font-size:11px;color:var(--txt-2);margin-top:6px;font-weight:600}
+  .style-opt.sel .nm{color:var(--txt)}
+
+  .seg-row{display:flex;gap:7px;flex-wrap:wrap}
+  .pill{flex:1;min-width:40px;text-align:center;padding:9px 5px;border-radius:10px;background:var(--card-2);
+    border:1.5px solid var(--stroke);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--txt-2);transition:.18s}
+  .pill:hover{border-color:#444;color:var(--txt)}
+  .pill.sel{background:var(--accent);border-color:var(--accent);color:#1a1a1a}
+  .pill small{display:block;font-size:9.5px;font-weight:500;opacity:.8;margin-top:1px}
+
+  .go-btn{width:100%;border:none;cursor:pointer;border-radius:14px;padding:16px;font-family:var(--ui);
+    font-size:15px;font-weight:700;color:#1a1a1a;letter-spacing:.2px;
+    background:linear-gradient(135deg,var(--accent),#ff8a4c);display:flex;align-items:center;justify-content:center;gap:9px;
+    transition:transform .12s,box-shadow .25s,filter .2s;box-shadow:0 8px 22px rgba(232,104,42,.3)}
+  .go-btn:hover{filter:brightness(1.06);box-shadow:0 11px 28px rgba(232,104,42,.42)}
+  .go-btn:active{transform:scale(.97)}
+  .go-btn:disabled{filter:grayscale(.6) brightness(.7);cursor:not-allowed;box-shadow:none}
+
+  .c-result{min-height:200px}
+  .res-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;min-height:170px}
+  .res-empty{color:var(--txt-3);font-size:12.5px;line-height:1.7}
+  .res-empty .big{font-size:30px;margin-bottom:6px;opacity:.5}
+  .spinner{width:38px;height:38px;border:3px solid #333;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-txt{color:var(--txt-2);font-size:12px}
+  .res-show{display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateX(34px);
+    transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.3,1)}
+  .res-show.in{opacity:1;transform:translateX(0)}
+  .preview-box{display:flex;align-items:center;justify-content:center;background:var(--card-2);border-radius:13px;padding:12px}
+  .preview-box img{max-width:100%;max-height:360px;border-radius:7px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  .thumbs{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
+  .thumbs img{height:44px;border-radius:5px;cursor:pointer;border:2px solid transparent;opacity:.6;transition:.18s;flex:none}
+  .thumbs img:hover{opacity:1}
+  .thumbs img.active{border-color:var(--accent);opacity:1}
+  .dl-row{display:flex;gap:8px}
+  .dl-btn{flex:1;border:1px solid var(--stroke);cursor:pointer;background:var(--card-hi);color:var(--txt);
+    border-radius:11px;padding:11px;font-family:var(--ui);font-weight:600;font-size:12.5px;white-space:nowrap;transition:.18s}
+  .dl-btn:hover{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+  .dl-btn.ghost:hover{background:var(--card-hi);color:var(--accent);border-color:var(--accent)}
+
+  .foot{text-align:center;color:var(--txt-3);font-size:10.5px;line-height:1.7;margin-top:4px}
+
+  #stage{position:fixed;left:-99999px;top:0;pointer-events:none}
+
+  /* ===== pretty-card 卡片渲染样式（导出用，固定尺寸，与面板宽度无关）===== */
+  .pc{--bg:#ece7de;--ac:#e8682a;--ink:#2b2722;--ink2:#5a5147;--line:#cfc6b6;--tagt:#ece7de;--rad:0px;
+      --hf:"Songti SC","STSong","Noto Serif SC",serif;
+      --ef:"Georgia","Times New Roman",serif;
+      --bf:"PingFang SC","Noto Sans SC",system-ui,sans-serif}
+  .pc[data-style="xhs"]{--bg:#fff6f2;--ac:#ff5a5f;--ink:#33302e;--ink2:#857a73;--line:#f3ddd4;--tagt:#fff;--rad:22px}
+  .pc[data-style="morandi"]{--bg:#d7d1c7;--ac:#6f7f7b;--ink:#494640;--ink2:#716c63;--line:#bdb6ab;--tagt:#f1ede6;--rad:10px}
+  .pc[data-style="minimal"]{--bg:#fff;--ac:#1a1a1a;--ink:#1a1a1a;--ink2:#8a8a8a;--line:#e6e6e6;--tagt:#fff;--rad:0px}
+  .pc{background:var(--bg);color:var(--ink);font-family:var(--bf);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:80px 90px}
+  .pc[data-size="portrait"]{width:1080px;height:1350px}
+  .pc[data-size="square"]{width:1080px;height:1080px;padding:64px 76px}
+  .pc[data-size="landscape"]{width:1280px;height:720px;padding:60px 74px}
+  .pc::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 18% 12%,color-mix(in srgb,var(--ac) 6%,transparent),transparent 40%),
+               radial-gradient(circle at 85% 88%,color-mix(in srgb,var(--ac) 5%,transparent),transparent 42%)}
+  .pc[data-style="minimal"]::before{background:none}
+  .pc-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:26px;border-bottom:2px solid var(--ink);z-index:2}
+  .pc-no{font-family:var(--ef);font-size:30px;font-weight:700;letter-spacing:2px}
+  .pc-course{font-size:22px;letter-spacing:6px;font-weight:500;color:var(--ink2);text-transform:uppercase}
+  .pc-tb{margin-top:64px;z-index:2}
+  .pc[data-size="square"] .pc-tb,.pc[data-size="landscape"] .pc-tb{margin-top:40px}
+  .pc-tag{display:inline-block;background:var(--ac);color:var(--tagt);font-size:22px;font-weight:700;letter-spacing:8px;padding:9px 22px 9px 28px;text-transform:uppercase;border-radius:calc(var(--rad)*.5)}
+  .pc-h{margin-top:36px;font-family:var(--hf);font-weight:900;font-size:100px;line-height:1.08;letter-spacing:-1px;color:var(--ink)}
+  .pc[data-size="square"] .pc-h,.pc[data-size="landscape"] .pc-h{font-size:80px;margin-top:26px}
+  .pc-h .en{font-family:var(--ef);font-style:italic;font-weight:700;color:var(--ac)}
+  .pc-sub{margin-top:32px;font-size:30px;line-height:1.6;color:var(--ink2);max-width:780px}
+  .pc[data-size="landscape"] .pc-sub{margin-top:20px;font-size:26px}
+  .pc-sub .ac{color:var(--ac);font-weight:700}
+  .pc-points{margin-top:64px;display:flex;flex-direction:column;z-index:2}
+  .pc[data-size="square"] .pc-points,.pc[data-size="landscape"] .pc-points{margin-top:36px}
+  .pc-pt{display:flex;align-items:flex-start;gap:34px;padding:30px 0;border-top:1px solid var(--line)}
+  .pc[data-size="square"] .pc-pt,.pc[data-size="landscape"] .pc-pt{padding:20px 0;gap:26px}
+  .pc-pt:last-child{border-bottom:1px solid var(--line)}
+  .pc-idx{flex:none;font-family:var(--ef);font-size:56px;font-weight:900;line-height:1;color:var(--ac);width:76px}
+  .pc[data-size="square"] .pc-idx,.pc[data-size="landscape"] .pc-idx{font-size:46px;width:60px}
+  .pc-ptt{font-family:var(--hf);font-size:40px;font-weight:700;color:var(--ink);margin-bottom:8px}
+  .pc[data-size="square"] .pc-ptt,.pc[data-size="landscape"] .pc-ptt{font-size:32px}
+  .pc-ptd{font-size:25px;line-height:1.55;color:var(--ink2)}
+  .pc[data-size="square"] .pc-ptd,.pc[data-size="landscape"] .pc-ptd{font-size:21px}
+  .pc-detail{flex:1;display:flex;flex-direction:column;justify-content:center;z-index:2}
+  .pc-detail .big{font-family:var(--hf);font-weight:900;font-size:66px;line-height:1.18;color:var(--ink);margin-top:24px}
+  .pc[data-size="landscape"] .pc-detail .big{font-size:52px}
+  .pc-foot{margin-top:auto;padding-top:28px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;align-items:flex-end;z-index:2}
+  .pc-brand{font-family:var(--ef);font-size:30px;font-weight:700;letter-spacing:1px}
+  .pc-brand span{color:var(--ac)}
+  .pc-meta{text-align:right;font-size:21px;line-height:1.6;color:var(--ink2);letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hd">
+    <div class="logo">P</div>
+    <div>
+      <h1>Pretty <span class="em">Card</span></h1>
+      <p>文字 → 杂志感视觉卡片</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">文本 <span class="hint">· 第一行作标题</span></div>
+    <textarea id="text" placeholder="每行一句，第一行作标题；也可粘贴整段自动拆分">什么是 Vibe Coding
+用自然语言描述需求，AI 负责写代码
+凭直觉看效果，不满意就继续聊
+把精力放在想做什么，语法交给 AI</textarea>
+    <div class="ai-row">
+      <label class="switch"><input type="checkbox" id="aiToggle"><span class="track"></span>用 Claude 精炼文案（可选）</label>
+      <input id="apiKey" class="hidden" type="password" placeholder="Anthropic API Key（仅存本机）">
+    </div>
+  </div>
+
+  <div class="card hoverable">
+    <div class="label">风格</div>
+    <div class="styles" id="styles"></div>
+  </div>
+
+  <div class="card hoverable">
+    <div class="label">张数</div>
+    <div class="seg-row" id="counts"></div>
+  </div>
+
+  <div class="card hoverable">
+    <div class="label">尺寸</div>
+    <div class="seg-row" id="sizes"></div>
+  </div>
+
+  <button class="go-btn" id="go"><span>✦</span> 生成卡片</button>
+
+  <div class="card c-result">
+    <div class="label">结果</div>
+    <div class="res-inner" id="res">
+      <div class="res-empty"><div class="big">🖼️</div>填好内容，点「生成卡片」<br>或在网页选中文字右键生成</div>
+    </div>
+  </div>
+
+  <div class="foot">纯本地运行 · 基于 pretty-card 视觉规范</div>
+</div>
+
+<div id="stage"></div>
+
+<script src="lib/html-to-image.js"></script>
+<script src="sidepanel.js"></script>
+</body>
+</html>

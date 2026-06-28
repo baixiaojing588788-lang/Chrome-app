@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# 临时/输出
+*.tmp
+scratchpad/
